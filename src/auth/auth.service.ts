@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { SignupDto } from './dto/signup.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
 import { UserService } from 'src/user/user.service';
@@ -8,6 +8,12 @@ export class AuthService {
   constructor(private readonly userService: UserService) {}
 
   async signup(signupDto: SignupDto) {
+    const emailExists = await this.userService.findOneByEmail(signupDto)
+    
+    if(emailExists){
+      throw new BadRequestException('Email already exists')
+    }
+
     const user = await this.userService.create(signupDto)
   }
 

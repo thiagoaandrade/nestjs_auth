@@ -15,4 +15,8 @@ export class UserService {
 
         return {id: newUser.id}
     }
+
+    async findOneByEmail(dto: SignupDto){
+        return await this.prisma.user.findUnique({where: { email: dto.email }})
+    }
 }
