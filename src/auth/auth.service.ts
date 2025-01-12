@@ -7,8 +7,8 @@ import { UserService } from 'src/user/user.service';
 export class AuthService {
   constructor(private readonly userService: UserService) {}
 
-  signup(signupDto: SignupDto) {
-    return this.userService.create(signupDto)
+  async signup(signupDto: SignupDto) {
+    const user = await this.userService.create(signupDto)
   }
 
   findAll() {

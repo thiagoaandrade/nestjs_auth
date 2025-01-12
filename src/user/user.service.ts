@@ -7,7 +7,12 @@ export class UserService {
     constructor(private readonly prisma: PrismaService) {}
 
     async create(dto: SignupDto){
-        console.log(dto)
-        console.log("Passou no create")
+        const newUser = await this.prisma.user.create({data:{
+            email: dto.email,
+            username: dto.username,
+            password: dto.password
+        }})
+
+        return {id: newUser.id}
     }
 }
