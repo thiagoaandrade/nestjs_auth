@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { SignupDto } from './dto/signup.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
 import { UserService } from 'src/user/user.service';
+import * as bcrypt from "bcrypt"
 
 @Injectable()
 export class AuthService {
@@ -18,7 +19,14 @@ export class AuthService {
       throw new BadRequestException('Username already exists')
     }
 
-    const user = await this.userService.create(signupDto)
+    const hashedPassword = await bcrypt.hash(signupDto.password, 10)
+    const user = await this.userService.create({
+      email: signupDto.email,
+      username: signupDto.username,
+      password: hashedPassword
+    })
+
+    
   }
 
   findAll() {
