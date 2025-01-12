@@ -9,9 +9,13 @@ export class AuthService {
 
   async signup(signupDto: SignupDto) {
     const emailExists = await this.userService.findOneByEmail(signupDto)
-    
     if(emailExists){
       throw new BadRequestException('Email already exists')
+    }
+
+    const usernameExists = await this.userService.findOneByUsername(signupDto)
+    if(usernameExists){
+      throw new BadRequestException('Username already exists')
     }
 
     const user = await this.userService.create(signupDto)
