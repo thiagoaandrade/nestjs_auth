@@ -9,12 +9,12 @@ export class AuthService {
   constructor(private readonly userService: UserService) {}
 
   async signup(signupDto: SignupDto) {
-    const emailExists = await this.userService.findOneByEmail(signupDto)
+    const emailExists = await this.userService.findOneByEmail(signupDto.email)
     if(emailExists){
       throw new BadRequestException('Email already exists')
     }
 
-    const usernameExists = await this.userService.findOneByUsername(signupDto)
+    const usernameExists = await this.userService.findOneByUsername(signupDto.username)
     if(usernameExists){
       throw new BadRequestException('Username already exists')
     }
@@ -25,8 +25,6 @@ export class AuthService {
       username: signupDto.username,
       password: hashedPassword
     })
-
-    
   }
 
   findAll() {

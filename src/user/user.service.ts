@@ -16,11 +16,11 @@ export class UserService {
         return {id: newUser.id}
     }
 
-    async findOneByEmail(dto: SignupDto){
-        return await this.prisma.user.findUnique({where: { email: dto.email }})
+    async findOneByEmail(email: string){
+        return await this.prisma.user.findUnique({where: { email }})
     }
 
-    async findOneByUsername(dto: SignupDto){
-        return await this.prisma.user.findUnique({where: { username: dto.username}})
+    async findOneByUsername(username: string){
+        return await this.prisma.user.findUnique({where: { username}})
     }
 }
