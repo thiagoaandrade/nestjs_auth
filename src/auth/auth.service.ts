@@ -27,6 +27,20 @@ export class AuthService {
     })
   }
 
+  async validateUser(username: string, password: string){
+    const user = await this.userService.findOneByUsername(username)
+    if(!user){
+      throw new BadRequestException("User not found")
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password)
+    if(!isMatch){
+      throw new BadRequestException("Password does not match")
+    }
+
+    return user
+  }
+
   findAll() {
     return `This action returns all auth`;
   }
