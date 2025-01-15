@@ -12,8 +12,8 @@ export class UserService {
             username: dto.username,
             password: dto.password
         }})
-
-        return {id: newUser.id}
+         
+        return newUser
     }
 
     async findOneByEmail(email: string){
