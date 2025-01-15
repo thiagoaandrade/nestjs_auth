@@ -3,6 +3,7 @@ import { SignupDto } from './dto/signup.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
 import { UserService } from 'src/user/user.service';
 import * as bcrypt from "bcrypt"
+import { User } from '@prisma/client';
 
 @Injectable()
 export class AuthService {
@@ -28,7 +29,7 @@ export class AuthService {
   }
 
   async validateUser(username: string, password: string){
-    const user = await this.userService.findOneByUsername(username)
+    const user: User = await this.userService.findOneByUsername(username)
     if(!user){
       throw new BadRequestException("User not found")
     }
