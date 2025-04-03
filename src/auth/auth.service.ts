@@ -3,11 +3,15 @@ import { SignupDto } from './dto/signup.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
 import { UserService } from 'src/user/user.service';
 import * as bcrypt from "bcrypt"
-import { User } from '@prisma/client';
+import { User } from '@prisma/client'
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly userService: UserService,
+    private readonly jwtService: JwtService
+  ) {}
 
   async signup(signupDto: SignupDto) {
     const emailExists = await this.userService.findOneByEmail(signupDto.email)
@@ -26,6 +30,8 @@ export class AuthService {
       username: signupDto.username,
       password: hashedPassword
     })
+
+    return this.login(user)
   }
 
   async validateUser(username: string, password: string){
@@ -40,6 +46,11 @@ export class AuthService {
     }
 
     return user
+  }
+
+  async login(user: User){
+    const payload = { sub: user.id, username: user.username }
+    return { access_token: await this.jwtService.signAsync(payload) }
   }
 
   findAll() {
