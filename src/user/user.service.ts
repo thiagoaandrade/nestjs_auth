@@ -23,4 +23,12 @@ export class UserService {
     async findOneByUsername(username: string){
         return await this.prisma.user.findUnique({where: { username}})
     }
+
+    async findOneById(id: number){
+        return await this.prisma.user.findUnique({where: { id }})
+    }
+
+    async updateUser(id: number, data: any){
+        return await this.prisma.user.update({where: {id}, data: {...data}})
+    }
 }

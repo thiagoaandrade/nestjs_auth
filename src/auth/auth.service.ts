@@ -1,16 +1,19 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { SignupDto } from './dto/signup.dto';
-import { UpdateAuthDto } from './dto/update-auth.dto';
 import { UserService } from 'src/user/user.service';
 import * as bcrypt from "bcrypt"
 import { User } from '@prisma/client'
 import { JwtService } from '@nestjs/jwt';
+import { MailService } from 'src/mail/mail.service';
+import { VerificationService } from 'src/verification/verification.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly userService: UserService,
-    private readonly jwtService: JwtService
+    private readonly jwtService: JwtService,
+    private readonly mailService: MailService,
+    private readonly verification: VerificationService
   ) {}
 
   async signup(signupDto: SignupDto) {
@@ -31,7 +34,11 @@ export class AuthService {
       password: hashedPassword
     })
 
-    return this.login(user)
+    // Método para envio de email
+    const emailToken = await this.verification.createEmailToken(user)
+    await this.mailService.sendVerificationEmail(user.email,emailToken)
+    
+    return
   }
 
   async validateUser(username: string, password: string){
@@ -45,6 +52,11 @@ export class AuthService {
       throw new BadRequestException("Password does not match")
     }
 
+    // Lógica para verificar se tem um email válido
+    if(!user.isVerified){
+      throw new BadRequestException("This email has not been confirmed.")
+    }
+
     return user
   }
 
@@ -52,4 +64,29 @@ export class AuthService {
     const payload = { sub: user.id, username: user.username }
     return { access_token: await this.jwtService.signAsync(payload) }
   }
+
+  async validateEmail(token){
+    const emailToken = await this.verification.findEmailToken(token)
+    if(!emailToken){
+      throw new NotFoundException('Token not found')
+    }
+
+    const user = await this.userService.findOneById(emailToken.userId)
+    if(!user){
+      throw new NotFoundException('User not found')
+    }
+
+    const currentDate = new Date().getTime()
+
+    if(emailToken.expiresIn.getTime() < currentDate){
+      throw new UnauthorizedException('Expired token')
+    }
+
+    await this.userService.updateUser(user.id, {isVerified: true})
+
+    return
+  }
+
+
+
 }

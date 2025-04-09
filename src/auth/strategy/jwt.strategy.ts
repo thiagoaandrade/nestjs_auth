@@ -16,7 +16,6 @@ export class JwtStrategy extends PassportStrategy(Strategy){
     }
 
     async validate(payload: AccessTokenPayload){
-        console.log("Aqui é o payload: ", payload)
-        return { userId: payload.sub, username: payload.username } // Todo retorno do método validate das strategys sempre será armazenado em um objeto user dentro de request. Fica req.user
+        return { userId: payload.sub, username: payload.username }
     }
 }

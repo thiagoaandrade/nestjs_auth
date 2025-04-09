@@ -19,9 +19,20 @@ enum Role {
 }
 
 model User {
-  id Int @id @default(autoincrement())
-  username String @unique @db.VarChar(100)
-  email String @unique
-  password String @db.VarChar(255)
-  role Role @default(USER)
+  id                     Int                      @id @default(autoincrement())
+  username               String                   @unique @db.VarChar(100)
+  email                  String                   @unique
+  password               String                   @db.VarChar(255)
+  role                   Role                     @default(USER)
+  isVerified             Boolean                  @default(false)
+  EmailConfirmationToken EmailConfirmationToken?
+}
+
+model EmailConfirmationToken {
+  id     Int    @id @default(autoincrement())
+  token  String @unique
+  user   User   @relation(fields: [userId], references: [id])
+  userId Int @unique
+  createdAt DateTime @default(now())
+  expiresIn DateTime
 }

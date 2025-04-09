@@ -8,6 +8,8 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from './strategy/jwt.strategy';
+import { MailModule } from 'src/mail/mail.module';
+import { VerificationModule } from 'src/verification/verification.module';
 
 @Module({
   imports: [
@@ -21,7 +23,9 @@ import { JwtStrategy } from './strategy/jwt.strategy';
         }
       }),
       inject: [ConfigService],
-    })
+    }),
+    MailModule,
+    VerificationModule
   ],
   controllers: [AuthController],
   providers: [AuthService, UserService, PrismaService, LocalStrategy, JwtStrategy],
