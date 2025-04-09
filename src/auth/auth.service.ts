@@ -65,8 +65,8 @@ export class AuthService {
     return { access_token: await this.jwtService.signAsync(payload) }
   }
 
-  async validateEmail(token){
-    const emailToken = await this.verification.findEmailToken(token)
+  async validateEmail(token: string){
+    const emailToken = await this.verification.findEmailTokenByToken(token)
     if(!emailToken){
       throw new NotFoundException('Token not found')
     }

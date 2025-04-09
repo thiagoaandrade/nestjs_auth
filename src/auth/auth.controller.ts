@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Res, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Res, Query, HttpCode } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SignupDto } from './dto/signup.dto';
 import { JwtAuthGuard } from './guards/jwt.guard';
@@ -14,6 +14,7 @@ export class AuthController {
   ) {}
 
   @Post('signup')
+  @HttpCode(204)
   async signup(@Body() signupDto: SignupDto) {
     return await this.authService.signup(signupDto);
   }

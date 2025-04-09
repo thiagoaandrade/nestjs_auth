@@ -9,9 +9,11 @@ export class VerificationService {
         private readonly prisma: PrismaService,
     ){}
 
-    async findEmailToken(token: string){
+    async findEmailTokenByToken(token: string){
         return await this.prisma.emailConfirmationToken.findUnique({where: {token}})
     }
+
+    
 
     async createEmailToken(user:User){
         const token = randomBytes(32).toString('hex')
