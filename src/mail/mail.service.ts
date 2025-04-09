@@ -10,8 +10,8 @@ export class MailService {
     ){}
 
     async sendVerificationEmail(email: string, token: string){
-        const verificationUrl = `http://localhost:3000/auth/confirm?token=${token}`
-        
+        const verificationUrl = `${this.configService.get<string>('BACKEND_URL')}/auth/confirm?token=${token}`
+
         this.mailerService.sendMail({
             from: this.configService.get<string>('MAIL_USER'),
             to: email,
