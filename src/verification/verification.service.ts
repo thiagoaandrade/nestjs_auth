@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { User } from '@prisma/client';
 import { randomBytes } from 'crypto';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -7,6 +8,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 export class VerificationService {
     constructor(
         private readonly prisma: PrismaService,
+        private readonly configService: ConfigService
     ){}
 
     async findEmailTokenByToken(token: string){
@@ -17,7 +19,7 @@ export class VerificationService {
 
     async createEmailToken(user:User){
         const token = randomBytes(32).toString('hex')
-        const expirationDate = new Date(Date.now() + 1000 * 60 * 10)
+        const expirationDate = new Date(Date.now() + 1000 * this.configService.get<number>('EMAIL_TOKEN_VALIDITY_DURATION_IN_SEC'))
         
         await this.prisma.emailConfirmationToken.create({data: {
           token: token,
