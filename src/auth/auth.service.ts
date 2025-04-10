@@ -44,12 +44,12 @@ export class AuthService {
   async validateUser(username: string, password: string){
     const user: User = await this.userService.findOneByUsername(username)
     if(!user){
-      throw new BadRequestException("User not found")
+      throw new BadRequestException("Invalid Credentials")
     }
 
     const isMatch = await bcrypt.compare(password, user.password)
     if(!isMatch){
-      throw new BadRequestException("Password does not match")
+      throw new BadRequestException("Invalid Credentials")
     }
 
     // Lógica para verificar se tem um email válido
