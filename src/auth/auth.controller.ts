@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Res, Query, HttpCode } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards, Req, Res, Query } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SignupDto } from './dto/signup.dto';
 import { JwtAuthGuard } from './guards/jwt.guard';
@@ -26,9 +26,9 @@ export class AuthController {
   }
 
   @Get('confirm')
-  async emailConfirm(@Query('token') token: string, @Res() res: Response){
-    await this.authService.validateEmail(token)
-    return res.redirect(`${this.configService.get<string>('FRONTEND_URL')}/login`)
+  async emailConfirm(@Query('token') token: string, @Res({passthrough: true}) res: Response){
+    return await this.authService.validateEmail(token)
+    // return res.redirect(`${this.configService.get<string>('FRONTEND_URL')}/login`)
   }
 
   @Get('teste')

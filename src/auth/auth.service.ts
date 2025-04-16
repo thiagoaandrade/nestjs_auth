@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { SignupDto } from './dto/signup.dto';
 import { UserService } from 'src/user/user.service';
 import * as bcrypt from "bcrypt"
@@ -75,16 +75,18 @@ export class AuthService {
     if(!user){
       throw new NotFoundException('User not found')
     }
-
+    if(user.isVerified){
+      return { message: "User is already verified" }
+    }
     const currentDate = new Date().getTime()
 
     if(emailToken.expiresIn.getTime() < currentDate){
-      throw new UnauthorizedException('Expired token')
+      return { message: "The token has expired. Please resend the email confirmation link" }
     }
 
     await this.userService.updateUser(user.id, {isVerified: true})
 
-    return
+    return { message: "The email has been confirmed" }
   }
 
 
