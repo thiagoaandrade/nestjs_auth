@@ -15,7 +15,13 @@ export class VerificationService {
         return await this.prisma.emailConfirmationToken.findUnique({where: {token}})
     }
 
-    
+    async findEmailTokenByUserId(userId: number){
+        return await this.prisma.emailConfirmationToken.findUnique({where: {userId}})
+    }
+
+    async deleteEmailToken(token: string){
+        return await this.prisma.emailConfirmationToken.delete({where: {token}})
+    }
 
     async createEmailToken(user:User){
         const token = randomBytes(32).toString('hex')
