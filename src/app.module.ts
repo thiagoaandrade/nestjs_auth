@@ -5,18 +5,26 @@ import { PrismaService } from './prisma/prisma.service';
 import { AuthModule } from './auth/auth.module';
 import { UserService } from './user/user.service';
 import { ConfigModule } from '@nestjs/config';
-import { MailService } from './mail/mail.service';
 import { MailModule } from './mail/mail.module';
-import { VerificationModule } from './verification/verification.module';
+import { EmailTokenModule } from './emailToken/emailToken.module';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true
     }),
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          ttl: 60000,
+          limit: 5
+        }
+      ]
+    }),
     AuthModule,
     MailModule,
-    VerificationModule
+    EmailTokenModule
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, UserService],

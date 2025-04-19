@@ -9,7 +9,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from './strategy/jwt.strategy';
 import { MailModule } from 'src/mail/mail.module';
-import { VerificationModule } from 'src/verification/verification.module';
+import { EmailTokenModule } from 'src/emailToken/emailToken.module';
 
 @Module({
   imports: [
@@ -25,7 +25,7 @@ import { VerificationModule } from 'src/verification/verification.module';
       inject: [ConfigService],
     }),
     MailModule,
-    VerificationModule
+    EmailTokenModule
   ],
   controllers: [AuthController],
   providers: [AuthService, UserService, PrismaService, LocalStrategy, JwtStrategy],

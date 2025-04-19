@@ -3,7 +3,7 @@ import { IsEmail, IsNotEmpty, IsString, MinLength } from "class-validator"
 export class SignupDto {
     @IsNotEmpty({message: "The email field cannot be empty"})
     @IsString()
-    @IsEmail({},{message: "Please enter a valid email "})
+    @IsEmail({},{message: "Please enter a valid email"})
     email: string
 
     @IsNotEmpty({message: "The username field cannot be empty"})

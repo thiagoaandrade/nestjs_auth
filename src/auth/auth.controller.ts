@@ -5,6 +5,8 @@ import { JwtAuthGuard } from './guards/jwt.guard';
 import { LocalAuthGuard } from './guards/local.guard';
 import { Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
+import { resendEmailDto } from './dto/resend-email.dto';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -14,7 +16,6 @@ export class AuthController {
   ) {}
 
   @Post('signup')
-  @HttpCode(204)
   async signup(@Body() signupDto: SignupDto) {
     return await this.authService.signup(signupDto);
   }
@@ -25,7 +26,7 @@ export class AuthController {
     return await this.authService.login(req.user)
   }
 
-  @Get('confirm')
+  @Post('confirm')
   async emailConfirm(@Query('token') token: string, @Res({passthrough: true}) res: Response){
     return await this.authService.validateEmail(token)
     // return res.redirect(`${this.configService.get<string>('FRONTEND_URL')}/login`)
@@ -35,5 +36,12 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   teste(@Req() req: Request){
     return req.user
+  }
+
+  @Post('resend')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({default: {ttl: 30000, limit: 1}})
+  async resendEmail(@Body() resendEmailDto: resendEmailDto){
+    return await this.authService.resendConfirmationEmail(resendEmailDto.email)
   }
 }

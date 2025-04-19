@@ -5,7 +5,7 @@ import { randomBytes } from 'crypto';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
-export class VerificationService {
+export class EmailTokenService {
     constructor(
         private readonly prisma: PrismaService,
         private readonly configService: ConfigService

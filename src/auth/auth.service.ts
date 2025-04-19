@@ -5,7 +5,7 @@ import * as bcrypt from "bcrypt"
 import { User } from '@prisma/client'
 import { JwtService } from '@nestjs/jwt';
 import { MailService } from 'src/mail/mail.service';
-import { VerificationService } from 'src/verification/verification.service';
+import { EmailTokenService } from 'src/emailToken/emailToken.service';
 
 @Injectable()
 export class AuthService {
@@ -13,7 +13,7 @@ export class AuthService {
     private readonly userService: UserService,
     private readonly jwtService: JwtService,
     private readonly mailService: MailService,
-    private readonly verification: VerificationService
+    private readonly emailTokenService: EmailTokenService
   ) {}
 
   async signup(signupDto: SignupDto) {
@@ -35,10 +35,10 @@ export class AuthService {
     })
 
     // Método para envio de email
-    const emailToken = await this.verification.createEmailToken(user)
+    const emailToken = await this.emailTokenService.createEmailToken(user)
     await this.mailService.sendVerificationEmail(user.email,emailToken)
     
-    return
+    return 
   }
 
   async validateUser(username: string, password: string){
@@ -66,7 +66,7 @@ export class AuthService {
   }
 
   async validateEmail(token: string){
-    const emailToken = await this.verification.findEmailTokenByToken(token)
+    const emailToken = await this.emailTokenService.findEmailTokenByToken(token)
     if(!emailToken){
       throw new NotFoundException('Token not found')
     }
@@ -89,6 +89,20 @@ export class AuthService {
     return { message: "The email has been confirmed" }
   }
 
+  async resendConfirmationEmail(email: string){
+    const user = await this.userService.findOneByEmail(email)
+    if(!user){
+      throw new NotFoundException("User not found")
+    }
 
+    const tokenAlreadyExist = await this.emailTokenService.findEmailTokenByUserId(user.id)
+    if(tokenAlreadyExist){
+      await this.emailTokenService.deleteEmailToken(tokenAlreadyExist.token)
+    }
+    
+    const emailToken = await this.emailTokenService.createEmailToken(user)
+    await this.mailService.sendVerificationEmail(user.email, emailToken)
 
+    return { message: ["The confirmation email has been resent"]}
+  }
 }
