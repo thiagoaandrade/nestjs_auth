@@ -85,6 +85,7 @@ export class AuthService {
     }
 
     await this.userService.updateUser(user.id, {isVerified: true})
+    await this.emailTokenService.deleteEmailToken(token)
 
     return { message: "The email has been confirmed" }
   }
