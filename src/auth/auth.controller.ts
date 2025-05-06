@@ -26,7 +26,7 @@ export class AuthController {
     return await this.authService.login(req.user)
   }
 
-  @Post('confirm')
+  @Get('confirm')
   async emailConfirm(@Query('token') token: string, @Res({passthrough: true}) res: Response){
     return await this.authService.validateEmail(token)
     // return res.redirect(`${this.configService.get<string>('FRONTEND_URL')}/login`)
