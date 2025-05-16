@@ -18,13 +18,19 @@ enum Role {
   USER
 }
 
+enum Provider {
+  google
+  local
+}
+
 model User {
   id                     Int                      @id @default(autoincrement())
   username               String                   @unique @db.VarChar(100)
   email                  String                   @unique
-  password               String                   @db.VarChar(255)
+  password               String?                  @db.VarChar(255)
   role                   Role                     @default(USER)
   isVerified             Boolean                  @default(false)
+  provider               Provider                 @default(local)
   EmailConfirmationToken EmailConfirmationToken?
 }
 
