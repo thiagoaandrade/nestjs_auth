@@ -10,6 +10,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from './strategy/jwt.strategy';
 import { MailModule } from 'src/mail/mail.module';
 import { EmailTokenModule } from 'src/emailToken/emailToken.module';
+import { GoogleOauthStrategy } from './strategy/google-oauth.strategy';
 
 @Module({
   imports: [
@@ -28,6 +29,6 @@ import { EmailTokenModule } from 'src/emailToken/emailToken.module';
     EmailTokenModule
   ],
   controllers: [AuthController],
-  providers: [AuthService, UserService, PrismaService, LocalStrategy, JwtStrategy],
+  providers: [AuthService, UserService, PrismaService, LocalStrategy, JwtStrategy, GoogleOauthStrategy],
 })
 export class AuthModule {}
