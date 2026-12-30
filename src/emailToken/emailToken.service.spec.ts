@@ -7,7 +7,7 @@ describe('EmailTokenService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [EmailTokenService],
-    }).compile();
+    }).useMocker(() => ({})).compile();
 
     service = module.get<EmailTokenService>(EmailTokenService);
   });
